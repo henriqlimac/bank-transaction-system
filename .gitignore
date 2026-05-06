@@ -28,3 +28,9 @@ Thumbs.db
 
 # TypeScript incremental compilation
 *.tsbuildinfo
+
+# Project meta files
+CLAUDE.md
+specs.md
+package-lock.json
+.claude/settings.local.json
