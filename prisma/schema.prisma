@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  fullName  String
+  email     String   @unique
+  number    String   @unique
+  password  String
+  account   Account?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                   String        @id @default(uuid())
+  userId               String        @unique
+  user                 User          @relation(fields: [userId], references: [id])
+  accountNumber        String        @unique
+  balance              Decimal       @default(0) @db.Decimal(15, 2)
+  pockets              Pocket[]
+  sentTransactions     Transaction[] @relation("SenderAccount")
+  receivedTransactions Transaction[] @relation("ReceiverAccount")
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model Transaction {
+  id                String            @id @default(uuid())
+  senderAccountId   String
+  senderAccount     Account           @relation("SenderAccount", fields: [senderAccountId], references: [id])
+  receiverAccountId String
+  receiverAccount   Account           @relation("ReceiverAccount", fields: [receiverAccountId], references: [id])
+  amount            Decimal           @db.Decimal(15, 2)
+  description       String?
+  status            TransactionStatus @default(PENDING)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+model Pocket {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  name      String
+  balance   Decimal  @default(0) @db.Decimal(15, 2)
+  goal      Decimal? @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
