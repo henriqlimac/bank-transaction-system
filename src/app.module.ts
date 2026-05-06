@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { AccountsModule } from './modules/accounts/accounts.module';
+import { TransactionsModule } from './modules/transactions/transactions.module';
+import { PocketsModule } from './modules/pockets/pockets.module';
+import envConfig from './config/env.config';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, load: [envConfig] }),
+    EventEmitterModule.forRoot(),
+    PrismaModule,
+    AuthModule,
+    UsersModule,
+    AccountsModule,
+    TransactionsModule,
+    PocketsModule,
+  ],
+})
+export class AppModule {}
