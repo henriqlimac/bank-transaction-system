@@ -8,10 +8,12 @@ import { AccountsModule } from './modules/accounts/accounts.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { PocketsModule } from './modules/pockets/pockets.module';
 import envConfig from './config/env.config';
+import { S3Module } from './modules/s3/s3.module';
+import awsConfig from './config/aws.config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, load: [envConfig] }),
+    ConfigModule.forRoot({ isGlobal: true, load: [envConfig, awsConfig] }),
     EventEmitterModule.forRoot(),
     PrismaModule,
     AuthModule,
@@ -19,6 +21,7 @@ import envConfig from './config/env.config';
     AccountsModule,
     TransactionsModule,
     PocketsModule,
+    S3Module,
   ],
 })
 export class AppModule {}
