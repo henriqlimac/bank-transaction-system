@@ -1,7 +1,7 @@
 import { Controller, Get, Patch, Body, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { CurrentUser, CurrentUserPayload } from '../../common/decorators/current-user.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { UpdateUserSchema, UpdateUserDto } from './dtos/update-user.schema';
 
@@ -10,16 +10,17 @@ import { UpdateUserSchema, UpdateUserDto } from './dtos/update-user.schema';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Get('me')
-  getMe(@CurrentUser() user: CurrentUserPayload) {
-    return this.usersService.getMe(user.userId);
+  getMe(@CurrentUser() user: CurrentUser) {
+    return this.usersService.getMe(user.id);
   }
 
   @Patch('me')
   updateMe(
-    @CurrentUser() user: CurrentUserPayload,
+    @CurrentUser() user: CurrentUser,
     @Body(new ZodValidationPipe(UpdateUserSchema)) dto: UpdateUserDto,
   ) {
-    return this.usersService.updateMe(user.userId, dto);
+    return this.usersService.updateMe(user.id, dto);
   }
 }

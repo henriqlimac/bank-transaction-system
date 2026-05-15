@@ -2,7 +2,7 @@ import { registerAs } from '@nestjs/config';
 
 export default registerAs('aws', () => ({
   s3: {
-    endpoint: process.env.AWS_S3_ENDPOINT,
+    endpoint: process.env.AWS_ENDPOINT,
     region: process.env.AWS_REGION,
     credentials: {
       access_key_id: process.env.AWS_ACCESS_KEY_ID,

@@ -8,39 +8,50 @@ datasource db {
 
 model User {
   id        String   @id @default(uuid())
-  fullName  String
+  cognitoId String   @unique
+  fullName  String?
   email     String   @unique
-  number    String   @unique
-  password  String
-  account   Account?
+  number    String?   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  account   Account?
 }
 
 model Account {
   id                   String        @id @default(uuid())
   userId               String        @unique
-  user                 User          @relation(fields: [userId], references: [id])
   accountNumber        String        @unique
   balance              Decimal       @default(0) @db.Decimal(15, 2)
-  pockets              Pocket[]
-  sentTransactions     Transaction[] @relation("SenderAccount")
-  receivedTransactions Transaction[] @relation("ReceiverAccount")
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
+  user                 User          @relation(fields: [userId], references: [id])
+  pockets              Pocket[]
+  receivedTransactions Transaction[] @relation("ReceiverAccount")
+  sentTransactions     Transaction[] @relation("SenderAccount")
 }
 
 model Transaction {
   id                String            @id @default(uuid())
   senderAccountId   String
-  senderAccount     Account           @relation("SenderAccount", fields: [senderAccountId], references: [id])
   receiverAccountId String
-  receiverAccount   Account           @relation("ReceiverAccount", fields: [receiverAccountId], references: [id])
   amount            Decimal           @db.Decimal(15, 2)
   description       String?
   status            TransactionStatus @default(PENDING)
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
+  receiverAccount   Account           @relation("ReceiverAccount", fields: [receiverAccountId], references: [id])
+  senderAccount     Account           @relation("SenderAccount", fields: [senderAccountId], references: [id])
+}
+
+model Pocket {
+  id        String   @id @default(uuid())
+  accountId String
+  name      String
+  balance   Decimal  @default(0) @db.Decimal(15, 2)
+  goal      Decimal? @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  account   Account  @relation(fields: [accountId], references: [id])
 }
 
 enum TransactionStatus {
@@ -48,15 +59,4 @@ enum TransactionStatus {
   COMPLETED
   FAILED
   REVERSED
-}
-
-model Pocket {
-  id        String   @id @default(uuid())
-  accountId String
-  account   Account  @relation(fields: [accountId], references: [id])
-  name      String
-  balance   Decimal  @default(0) @db.Decimal(15, 2)
-  goal      Decimal? @db.Decimal(15, 2)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
