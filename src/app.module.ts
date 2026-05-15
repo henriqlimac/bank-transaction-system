@@ -8,7 +8,7 @@ import { AccountsModule } from './modules/accounts/accounts.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { PocketsModule } from './modules/pockets/pockets.module';
 import envConfig from './config/env.config';
-import { S3Module } from './modules/s3/s3.module';
+import { S3Module } from './modules/storage/storage.module';
 import awsConfig from './config/aws.config';
 
 @Module({
