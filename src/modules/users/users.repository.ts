@@ -5,6 +5,19 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  createUser(cognitoId: string, email: string) {
+    return this.prisma.user.create({
+      data: {
+        cognitoId,
+        email,
+      },
+    });
+  }
+
+  findUserByCognitoId(cognitoId: string) {
+    return this.prisma.user.findUnique({ where: { cognitoId } });
+  }
+
   findByEmail(email: string) {
     return this.prisma.user.findUnique({ where: { email } });
   }

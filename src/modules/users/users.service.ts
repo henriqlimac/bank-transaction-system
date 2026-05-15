@@ -7,6 +7,14 @@ import { UpdateUserDto } from './dtos/update-user.schema';
 export class UsersService {
   constructor(private readonly usersRepo: UsersRepository) {}
 
+  async createUser(cognitoId: string, email: string) {
+    return this.usersRepo.createUser(cognitoId, email);
+  }
+
+  async getUserByCognitoId(cognitoId: string) {
+    return this.usersRepo.findUserByCognitoId(cognitoId);
+  }
+
   async getMe(userId: string) {
     const user = await this.usersRepo.findById(userId);
     if (!user) throw new AccountNotFoundError();

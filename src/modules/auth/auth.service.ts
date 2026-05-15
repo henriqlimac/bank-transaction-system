@@ -1,63 +1,43 @@
 import { Injectable } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
-import { PrismaService } from '../../prisma/prisma.service';
-import { UsersRepository } from '../users/users.repository';
-import { AccountsRepository } from '../accounts/accounts.repository';
-import { InvalidCredentialsError } from '../../common/errors/invalid-credentials.error';
-import { UserAlreadyExistsError } from '../../common/errors/user-already-exists.error';
-import { RegisterDto } from './dtos/register.schema';
-import { LoginDto } from './dtos/login.schema';
+import {
+  CognitoIdentityProviderClient,
+  SignUpCommand,
+  InitiateAuthCommand,
+  AuthFlowType,
+} from '@aws-sdk/client-cognito-identity-provider';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly usersRepo: UsersRepository,
-    private readonly accountsRepo: AccountsRepository,
-    private readonly jwtService: JwtService,
-  ) {}
+  private cognito: CognitoIdentityProviderClient;
+  private clientId: string | undefined;
 
-  async register(dto: RegisterDto) {
-    const existing = await this.usersRepo.findByEmail(dto.email);
-    if (existing) throw new UserAlreadyExistsError();
-
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const accountNumber = await this.accountsRepo.generateUniqueAccountNumber();
-
-    const user = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.user.create({
-        data: {
-          fullName: dto.fullName,
-          email: dto.email,
-          number: dto.number,
-          password: hashedPassword,
-        },
-      });
-
-      await tx.account.create({
-        data: {
-          userId: created.id,
-          accountNumber,
-          balance: 0,
-        },
-      });
-
-      return created;
+  constructor(private configService: ConfigService) {
+    this.cognito = new CognitoIdentityProviderClient({
+      region: this.configService.get('AWS_REGION'),
+      endpoint: this.configService.get('AWS_ENDPOINT'),
     });
-
-    const access_token = this.jwtService.sign({ sub: user.id, email: user.email });
-    return { access_token };
+    this.clientId = this.configService.get('COGNITO_CLIENT_ID');
   }
 
-  async login(dto: LoginDto) {
-    const user = await this.usersRepo.findByEmail(dto.email);
-    if (!user) throw new InvalidCredentialsError();
+  async signUp(email: string, password: string) {
+    const command = new SignUpCommand({
+      ClientId: this.clientId,
+      Username: email,
+      Password: password,
+      UserAttributes: [{ Name: 'email', Value: email }],
+    });
 
-    const passwordMatch = await bcrypt.compare(dto.password, user.password);
-    if (!passwordMatch) throw new InvalidCredentialsError();
+    await this.cognito.send(command);
+  }
 
-    const access_token = this.jwtService.sign({ sub: user.id, email: user.email });
-    return { access_token };
+  async signIn(email: string, password: string) {
+    const command = new InitiateAuthCommand({
+      ClientId: this.clientId,
+      AuthFlow: AuthFlowType.USER_PASSWORD_AUTH,
+      AuthParameters: { USERNAME: email, PASSWORD: password },
+    });
+
+    await this.cognito.send(command);
   }
 }

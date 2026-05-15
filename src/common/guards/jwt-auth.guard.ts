@@ -1,13 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { UnauthorizedError } from '../errors/unauthorized.error';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-  handleRequest<TUser = any>(err: any, user: any): TUser {
+  handleRequest(err: any, user: any, info: any) {
     if (err || !user) {
-      throw new UnauthorizedError();
+      console.error('JWT auth failed', {
+        err: err?.message,
+        info: info?.message,
+        name: info?.name,
+      });
+      throw err || new UnauthorizedException(info?.message ?? 'Unauthorized');
     }
-    return user as TUser;
+    return user;
   }
 }
